@@ -1,0 +1,70 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Default deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // User Profile
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidId(userId) &&
+        incoming().userId == request.auth.uid &&
+        incoming().keys().hasAll(['userId', 'email']) &&
+        incoming().email is string && incoming().email.size() <= 256;
+      allow update: if isOwner(userId) &&
+        incoming().userId == existing().userId &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoURL', 'updatedAt']);
+      allow delete: if isOwner(userId);
+
+      // Subcollection: Saved Analyses
+      match /analyses/{analysisId} {
+        allow get, list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(analysisId) &&
+          incoming().userId == request.auth.uid &&
+          incoming().keys().hasAll(['id', 'userId', 'residueName', 'applicationTitle']) &&
+          incoming().residueName is string && incoming().residueName.size() <= 128 &&
+          incoming().applicationTitle is string && incoming().applicationTitle.size() <= 256;
+        allow update: if isOwner(userId) && isValidId(analysisId) &&
+          incoming().userId == existing().userId &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['residueName', 'applicationTitle', 'productName', 'tensileMpa', 'elasticModulusGpa', 'densityGcm3', 'factorOfSafety', 'notes']);
+        allow delete: if isOwner(userId) && isValidId(analysisId);
+      }
+
+      // Subcollection: Saved Chat Sessions
+      match /chats/{chatId} {
+        allow get, list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(chatId) &&
+          incoming().userId == request.auth.uid &&
+          incoming().keys().hasAll(['id', 'userId', 'title']) &&
+          incoming().title is string && incoming().title.size() <= 256;
+        allow update: if isOwner(userId) && isValidId(chatId) &&
+          incoming().userId == existing().userId &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['title', 'modelUsed', 'messages', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(chatId);
+      }
+    }
+  }
+}

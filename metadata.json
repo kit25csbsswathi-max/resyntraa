@@ -1,0 +1,6 @@
+{
+  "name": "RESYNTRA - Sustainable Material Discovery Platform",
+  "description": "AI-assisted sustainable material discovery platform converting agricultural residues into digitally characterized material resources and engineering applications.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,63 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "User profile metadata",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128 },
+        "displayName": { "type": "string", "maxLength": 128 },
+        "email": { "type": "string", "format": "email", "maxLength": 256 },
+        "photoURL": { "type": "string", "maxLength": 512 },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["userId", "email"]
+    },
+    "SavedAnalysis": {
+      "title": "SavedAnalysis",
+      "description": "User saved agricultural residue characterization record",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "residueName": { "type": "string", "maxLength": 128 },
+        "applicationTitle": { "type": "string", "maxLength": 256 },
+        "productName": { "type": "string", "maxLength": 256 },
+        "tensileMpa": { "type": "number" },
+        "elasticModulusGpa": { "type": "number" },
+        "densityGcm3": { "type": "number" },
+        "factorOfSafety": { "type": "number" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["id", "userId", "residueName", "applicationTitle"]
+    },
+    "ChatSession": {
+      "title": "ChatSession",
+      "description": "Saved conversational thread with Gemini Materials Science Advisor",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 256 },
+        "modelUsed": { "type": "string", "maxLength": 64 },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["id", "userId", "title"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "UserProfile",
+      "description": "Private user account profile"
+    },
+    "/users/{userId}/analyses/{analysisId}": {
+      "schema": "SavedAnalysis",
+      "description": "Saved material characterizations belonging to the user"
+    },
+    "/users/{userId}/chats/{chatId}": {
+      "schema": "ChatSession",
+      "description": "Saved Gemini chat conversations belonging to the user"
+    }
+  }
+}
