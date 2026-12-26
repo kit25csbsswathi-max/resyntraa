@@ -1,6 +1,6 @@
 RESYNTRA – AI-Powered Agricultural Waste Material Discovery
 
-Project Overview
+Project Overview    
 
 RESYNTRA is an AI-powered system that uses machine learning to identify potential engineering applications for agricultural waste materials.
 
